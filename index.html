@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Financeiro - Controle Mensal e Semanal</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- Adicionada biblioteca jsPDF para geração de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Sistema Financeiro</h1>
+            <p>Controle completo de custos, vendas e fechamento semanal</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="custos-fixos">Custos Fixos</button>
+            <button class="tab-btn" data-tab="custos-operacionais">Custos Operacionais</button>
+            <button class="tab-btn" data-tab="vendas-diarias">Vendas Diárias</button>
+            <button class="tab-btn" data-tab="vendas">Vendas Semanais</button>
+            <button class="tab-btn" data-tab="prolabore">Pró-labore</button>
+            <button class="tab-btn" data-tab="fechamento-diario">Fechamento Diário</button>
+            <button class="tab-btn" data-tab="fechamento">Fechamento Semanal</button>
+            <button class="tab-btn" data-tab="resumo">Resumo Mensal</button>
+        </nav>
+
+
+        <!-- Custos Fixos -->
+        <section id="custos-fixos" class="tab-content active">
+            <h2>📌 Custos Fixos</h2>
+            
+            <div class="card">
+                <h3>Adicionar Custo Fixo</h3>
+                <form id="form-custo-fixo">
+                    <div class="form-group">
+                        <label>Tipo:</label>
+                        <select id="tipo-custo" required>
+                            <option value="casa">Casa</option>
+                            <option value="loja">Loja</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Compromisso:</label>
+                        <input type="text" id="compromisso" required placeholder="Ex: Aluguel">
+                    </div>
+                    <div class="form-group">
+                        <label>Dia do Vencimento:</label>
+                        <input type="number" id="vencimento" min="1" max="31" required placeholder="1-31">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor (R$):</label>
+                        <input type="number" id="valor-custo" step="0.01" required placeholder="0.00">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📊 Lista de Custos Fixos</h3>
+                <div class="totais">
+                    <div class="total-box">
+                        <span>Total Casa:</span>
+                        <strong id="total-casa">R$ 0,00</strong>
+                    </div>
+                    <div class="total-box">
+                        <span>Total Loja:</span>
+                        <strong id="total-loja">R$ 0,00</strong>
+                    </div>
+                </div>
+                <div id="lista-custos-fixos"></div>
+            </div>
+        </section>
+
+
+        <!-- Custos Operacionais -->
+        <section id="custos-operacionais" class="tab-content">
+            <h2>💸 Custos Não Programados / Operacionais</h2>
+            
+            <div class="card">
+                <h3>Adicionar Custo Operacional</h3>
+                <form id="form-custo-operacional">
+                    <div class="form-group">
+                        <label>Dia do Mês:</label>
+                        <input type="number" id="data-operacional" min="1" max="31" required placeholder="1-31">
+                    </div>
+                    <div class="form-group">
+                        <label>Origem:</label>
+                        <select id="origem-operacional" required>
+                            <option value="Casa">Casa</option>
+                            <option value="Mercado">Mercado</option>
+                            <option value="Loja">Loja</option>
+                            <option value="Freelance">Freelance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor (R$):</label>
+                        <input type="number" id="valor-operacional" step="0.01" required placeholder="0.00">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📋 Lista de Custos Operacionais</h3>
+                <div id="lista-custos-operacionais"></div>
+            </div>
+        </section>
+
+
+        <!-- Vendas Diárias -->
+        <section id="vendas-diarias" class="tab-content">
+            <h2>📅 Vendas Diárias</h2>
+            
+            <div class="card">
+                <h3>Adicionar Venda Diária</h3>
+                <form id="form-venda-diaria">
+                    <div class="form-group">
+                        <label>Dia do Mês:</label>
+                        <input type="number" id="dia-venda" min="1" max="31" required placeholder="1-31">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade de Vendas:</label>
+                        <input type="number" id="quantidade-venda-diaria" required placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Bruto (R$):</label>
+                        <input type="number" id="valor-bruto-venda-diaria" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Custo (R$):</label>
+                        <input type="number" id="custo-venda-diaria" step="0.01" required placeholder="0.00">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📊 Lista de Vendas Diárias</h3>
+                <div class="totais">
+                    <div class="total-box">
+                        <span>Total Vendido:</span>
+                        <strong id="total-vendido-diario">R$ 0,00</strong>
+                    </div>
+                    <div class="total-box">
+                        <span>Lucro Total:</span>
+                        <strong id="total-lucro-diario">R$ 0,00</strong>
+                    </div>
+                </div>
+                <div id="lista-vendas-diarias"></div>
+            </div>
+        </section>
+
+
+        <!-- Vendas Semanais -->
+        <section id="vendas" class="tab-content">
+            <h2>💼 Vendas Semanais</h2>
+            
+            <div class="card">
+                <h3>Adicionar Venda</h3>
+                <form id="form-venda">
+                    <div class="form-group">
+                        <label>Semana:</label>
+                        <select id="semana-venda" required>
+                            <option value="1-6">1-6</option>
+                            <option value="7-13">7-13</option>
+                            <option value="14-20">14-20</option>
+                            <option value="21-27">21-27</option>
+                            <option value="28-31">28-31</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade de Vendas:</label>
+                        <input type="number" id="quantidade-venda" required placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Bruto (R$):</label>
+                        <input type="number" id="valor-bruto-venda" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Custo (R$):</label>
+                        <input type="number" id="custo-venda" step="0.01" required placeholder="0.00">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📊 Lista de Vendas</h3>
+                <div class="totais">
+                    <div class="total-box">
+                        <span>Total Vendido:</span>
+                        <strong id="total-vendido">R$ 0,00</strong>
+                    </div>
+                    <div class="total-box">
+                        <span>Lucro Total:</span>
+                        <strong id="total-lucro">R$ 0,00</strong>
+                    </div>
+                </div>
+                <div id="lista-vendas"></div>
+            </div>
+        </section>
+
+
+        <!-- Pró-labore -->
+        <section id="prolabore" class="tab-content">
+            <h2>👥 Pró-labore Semanal do Casal</h2>
+            
+            <div class="card">
+                <h3>Adicionar Pró-labore</h3>
+                <form id="form-prolabore">
+                    <div class="form-group">
+                        <label>Semana:</label>
+                        <select id="semana-prolabore" required>
+                            <option value="1-6">1-6</option>
+                            <option value="7-13">7-13</option>
+                            <option value="14-20">14-20</option>
+                            <option value="21-27">21-27</option>
+                            <option value="28-31">28-31</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Bruto (R$):</label>
+                        <input type="number" id="valor-bruto-prolabore" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Investimento (R$):</label>
+                        <input type="number" id="valor-investimento" step="0.01" required placeholder="0.00">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📋 Lista de Pró-labores</h3>
+                <div id="lista-prolabore"></div>
+            </div>
+        </section>
+
+
+        <!-- Fechamento Diário -->
+        <section id="fechamento-diario" class="tab-content">
+            <h2>📆 Fechamento Diário</h2>
+            
+            <div class="card">
+                <h3>Consultar e Salvar Fechamento Diário</h3>
+                <div class="form-group">
+                    <label>Selecione o Dia:</label>
+                    <input type="number" id="dia-fechamento" min="1" max="31" placeholder="1-31">
+                    <button class="btn btn-primary" onclick="consultarFechamentoDiario()">Consultar</button>
+                    <button class="btn btn-success" onclick="salvarFechamentoDiario()">Salvar Fechamento</button>
+                </div>
+                
+                <div id="resultado-fechamento-diario" class="resultado-fechamento"></div>
+            </div>
+
+            <div class="card">
+                <h3>📁 Fechamentos Diários Salvos</h3>
+                <div id="lista-fechamentos-diarios"></div>
+            </div>
+        </section>
+
+
+        <!-- Fechamento Semanal -->
+        <section id="fechamento" class="tab-content">
+            <h2>🔴 Fechamento Semanal</h2>
+            
+            <div class="card">
+                <h3>Consultar e Salvar Fechamento</h3>
+                <div class="form-group">
+                    <label>Selecione a Semana:</label>
+                    <select id="semana-fechamento">
+                        <option value="1-6">1-6</option>
+                        <option value="7-13">7-13</option>
+                        <option value="14-20">14-20</option>
+                        <option value="21-27">21-27</option>
+                        <option value="28-31">28-31</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="consultarFechamento()">Consultar</button>
+                    <button class="btn btn-success" onclick="salvarFechamento()">Salvar Fechamento</button>
+                </div>
+                
+                <div id="resultado-fechamento" class="resultado-fechamento"></div>
+            </div>
+
+            <div class="card">
+                <h3>📁 Fechamentos Salvos</h3>
+                <!-- Adicionado botão para exportar PDF -->
+                <div style="margin-bottom: 15px;">
+                    <button class="btn btn-primary" onclick="exportarFechamentosPDF()">📄 Exportar PDF</button>
+                </div>
+                <div id="lista-fechamentos"></div>
+            </div>
+        </section>
+
+
+        <!-- Resumo Mensal -->
+        <section id="resumo" class="tab-content">
+            <h2>📈 Resumo Mensal</h2>
+            
+            <div class="card">
+                <button class="btn btn-primary" onclick="carregarResumoMensal()">Atualizar Resumo</button>
+                <div id="resumo-mensal" class="resumo-mensal"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
